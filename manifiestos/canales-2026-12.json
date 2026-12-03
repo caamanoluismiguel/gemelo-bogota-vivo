@@ -19,6 +19,23 @@
         "commit_codigo": "37166d7cd248667bc7fcad40c1dda64578a03a9d"
       },
       "url": "https://github.com/caamanoluismiguel/gemelo-bogota-vivo/releases/download/canales-2026-12/canales-2026-12-01.ndjson.gz"
+    },
+    {
+      "nombre": "canales-2026-12-02.ndjson.gz",
+      "fecha_bogota": "2026-12-02",
+      "bytes": 9478,
+      "sha256": "dae9ce0634442b2b440999ffecb5110f8cfee4cb4203dd693298b68e6d1f72fe",
+      "filas": 142,
+      "filas_esperadas": 144,
+      "fuente": "https://app.sab.gov.co//sab/ServletTipoSensores?idtiposensor=3",
+      "licencia": "CC BY-NC 4.0",
+      "script": "pipelines/canales/canales.py (repo gemelo-bogota)",
+      "corrida": {
+        "motor": "worker-cloudflare",
+        "registro": "https://github.com/caamanoluismiguel/gemelo-bogota-vivo/actions/runs/47039471715",
+        "commit_codigo": "4ef81d0a0ac64f51e9f8b1a3ad55f960c4fc57fa"
+      },
+      "url": "https://github.com/caamanoluismiguel/gemelo-bogota-vivo/releases/download/canales-2026-12/canales-2026-12-02.ndjson.gz"
     }
   ]
 }
