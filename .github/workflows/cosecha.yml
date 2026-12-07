@@ -6,6 +6,8 @@
 #   pronostico/  pronóstico a 48 h y su acierto        cada hora; el acierto una vez al día
 #   aire/        PM2,5 de CAMS a 5 días                cada hora
 #   frecuencia/  buses troncales programados (GTFS de TransMilenio, CC BY-SA 4.0)  una vez al día
+#   tm/          recorridos troncales y duales para los buses de hace unos 2 min
+#                (GTFS de TransMilenio, CC BY-SA 4.0; los usan el Worker y el visor)  una vez al día
 #   indice.json  cada archivo con bytes, sha256 y hora
 #
 # Motor: el Worker gemelo-bogota-asistente (repo principal, worker/src/cosecha.ts) lanza
@@ -52,6 +54,7 @@ jobs:
       canales: ${{ steps.canales.outcome }}
       pronostico: ${{ steps.pronostico.outcome }}
       acierto: ${{ steps.acierto.outcome }}
+      tm: ${{ steps.tm.outcome }}
       releases: ${{ steps.releases.outcome }}
     steps:
       - name: Traer el código del gemelo
@@ -121,6 +124,19 @@ jobs:
           fi
           mkdir -p _site/frecuencia
           python3 -I codigo/pipelines/frecuencia/frecuencia.py --salida _site/frecuencia
+
+      - name: Recorridos de TransMilenio para los buses (una vez al día)
+        id: tm
+        continue-on-error: true
+        run: |
+          # GTFS de TransMilenio (CC BY-SA 4.0). Solo baja el zip si salió uno nuevo; quedan la
+          # versión de ahora y la anterior de tm/tm-shapes-*.bin (las demás las borra tm_shapes.py).
+          if [ ! -f codigo/pipelines/tm-buses/tm_shapes.py ]; then echo "::notice::Aún no hay pipelines/tm-buses en el gemelo"; exit 0; fi
+          if ! python3 -I codigo/pipelines/vivo/toca.py _site/tm/tm-shapes.json 1440; then
+            echo "Todavía no toca."; exit 0
+          fi
+          mkdir -p _site/tm
+          python3 -I codigo/pipelines/tm-buses/tm_shapes.py --salida _site/tm
 
       - name: Subir días cerrados a las Releases
         id: releases
@@ -198,13 +214,14 @@ jobs:
           CANALES: ${{ needs.armar.outputs.canales }}
           PRONOSTICO: ${{ needs.armar.outputs.pronostico }}
           ACIERTO: ${{ needs.armar.outputs.acierto }}
+          TM: ${{ needs.armar.outputs.tm }}
           RELEASES: ${{ needs.armar.outputs.releases }}
           ARMAR: ${{ needs.armar.result }}
           PUBLICAR: ${{ needs.publicar.result }}
         run: |
-          echo "armar=$ARMAR publicar=$PUBLICAR cielo=$CIELO bicis=$BICIS canales=$CANALES pronostico=$PRONOSTICO acierto=$ACIERTO releases=$RELEASES"
+          echo "armar=$ARMAR publicar=$PUBLICAR cielo=$CIELO bicis=$BICIS canales=$CANALES pronostico=$PRONOSTICO acierto=$ACIERTO tm=$TM releases=$RELEASES"
           mal=0
-          for v in "$CIELO" "$BICIS" "$CANALES" "$PRONOSTICO" "$ACIERTO" "$RELEASES"; do [ "$v" = "failure" ] && mal=1; done
+          for v in "$CIELO" "$BICIS" "$CANALES" "$PRONOSTICO" "$ACIERTO" "$TM" "$RELEASES"; do [ "$v" = "failure" ] && mal=1; done
           [ "$ARMAR" != "success" ] && mal=1
           [ "$PUBLICAR" != "success" ] && mal=1
           exit $mal
