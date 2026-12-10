@@ -30,7 +30,7 @@ Base: `https://caamanoluismiguel.github.io/gemelo-bogota-vivo/`
 | `pronostico/acierto.json` | 1 día | Cuánto acertó el pronóstico contra el METAR de El Dorado |
 | `aire/pronostico.json` | 60 min | PM2,5 de CAMS a 5 días, un valor para toda la ciudad |
 
-Los días cerrados van como activos de Releases mensuales: `bicis-AAAA-MM`, `canales-AAAA-MM` y `pronostico-AAAA-MM`, un `ndjson.gz` por día de Bogotá. Las huellas están en `manifiestos/<release>.json`. Los activos de Releases no mandan cabeceras CORS: sirven para archivo y análisis, no para leerlos desde el navegador.
+Los días cerrados van como activos de Releases mensuales: `bicis-AAAA-MM` y `pronostico-AAAA-MM`, un `ndjson.gz` por día de Bogotá. Desde el 10 dic 2026 los días de `canales` ya no se archivan: el permiso del IDIGER para usar los datos del SAB no cubre el nivel, y guardarlos en una Release pública es redistribuirlos. Solo queda la serie de 48 h. Las huellas están en `manifiestos/<release>.json`. Los activos de Releases no mandan cabeceras CORS: sirven para archivo y análisis, no para leerlos desde el navegador.
 
 ## Convenciones comunes
 
@@ -218,7 +218,7 @@ Sensores de nivel del Sistema de Alerta de Bogotá (SAB) del IDIGER. Lo arma `pi
 
 Igual que la de bicis: una línea `{"t", "ids", "v"}` por corrida, las últimas 48 h, con `v[i]` en el orden de `campos`. Los huecos quedan como huecos.
 
-## Día cerrado de canales (Release `canales-AAAA-MM`)
+## Día cerrado de canales (Release `canales-AAAA-MM`, apagado desde el 10 dic 2026)
 
 `canales-AAAA-MM-DD.ndjson.gz`. Primera línea `{"tipo": "cabecera", "esquema": "bogotwin/canales/1/dia", "fecha_bogota", "campos", "sensores": [{id, nombre, cauce, localidad, lat, lon, tipo_lectura, cota_sensor_msnm, fondo_msnm, desborde_msnm, umbrales_msnm}], "fuente", "filas", "filas_esperadas", …}`; luego una línea `{"tipo": "fila", "t", "ids", "v"}` por corrida de ese día de Bogotá.
 
@@ -228,6 +228,16 @@ Una entrada por día cerrado: `{nombre, fecha_bogota, bytes, sha256, filas o emi
 
 ## Licencias
 
-Las de cada fuente, con crédito: GBFS de bicicletas CC0 1.0; Open-Meteo y CAMS CC BY 4.0 (la API gratis de Open-Meteo es para uso no comercial); METAR dominio público (NOAA/NWS); lluvia y nivel del SAB del IDIGER CC BY‑NC 4.0 (el nivel no tiene ficha propia en Datos Abiertos Bogotá; le aplicamos la del SAB, y la evidencia está en `pipelines/canales/evidencia-licencia.json` del repo del gemelo). Lo NC y lo SA nunca se combinan en un mismo cálculo. Los cálculos nuestros (acierto) van con CC BY 4.0 citando sus fuentes.
+Las de cada fuente, con crédito:
+
+- Bicicletas compartidas (GBFS): CC0 1.0.
+- Open-Meteo y CAMS: CC BY 4.0. La API gratis de Open-Meteo es para uso no comercial. CAMS: «Generated using Copernicus Atmosphere Monitoring Service information 2026»; ni la Comisión Europea ni el ECMWF responden por su uso.
+- METAR de El Dorado y Guaymaral: dominio público (NOAA/NWS, Aviation Weather Center).
+- Lluvia y nivel del SAB: CC BY‑NC 4.0. Fuente: Instituto Distrital de Gestión de Riesgos y Cambio Climático - IDIGER / Sistema de Alerta de Bogotá (SAB). Bogotwin es una iniciativa independiente y no comercial; no es un canal oficial del IDIGER ni lo reemplaza, y el dato va tal como llega. El IDIGER autorizó el uso sin ánimo de lucro de la lluvia (oficio 2026EE25108, 7 dic 2026). El nivel no tiene ficha propia en Datos Abiertos Bogotá: le aplicamos la del SAB (evidencia en `pipelines/canales/evidencia-licencia.json` del repo del gemelo) y falta que el IDIGER lo confirme.
+- Radar de Tablazo (en `cielo/ahora.json`): IDEAM, CC BY‑SA 4.0.
+- Nubes GOES‑19: NOAA, vía NASA GIBS, dominio público. Focos de calor: NASA FIRMS (VIIRS), datos abiertos de la NASA. Sismos: USGS ComCat, dominio público de EE. UU.
+- TransMilenio (`tm/` y `frecuencia/`): GTFS de TransMilenio S.A., CC BY‑SA 4.0. Lo que derives sale con CC BY‑SA.
+
+`cielo/ahora.json` lleva varias fuentes en bloques separados, cada uno con su licencia. Lo NC y lo SA nunca se combinan en un mismo cálculo. Los cálculos nuestros (acierto) van con CC BY 4.0 citando sus fuentes.
 
 Código bajo AGPL‑3.0.

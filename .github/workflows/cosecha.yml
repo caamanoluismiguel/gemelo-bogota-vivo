@@ -18,8 +18,9 @@
 # publicado (recuperar.py, con sha256) y, si no puede, NO publica: el sitio anterior queda.
 # Cada parte decide sola si le toca según la edad de su archivo.
 #
-# Días cerrados (bicis, canales y pronósticos emitidos) van como activos de Releases mensuales con
-# sha256. A git solo entra el manifiesto mensual, como mucho una vez al día.
+# Días cerrados (bicis y pronósticos emitidos) van como activos de Releases mensuales con
+# sha256. A git solo entra el manifiesto mensual, como mucho una vez al día. Canales ya no se
+# archiva desde el 10 dic 2026 (ARCHIVAR_DIAS en canales.py).
 #
 # Minutos: unas 144 corridas al día de 2 a 3 min cobrados. En repo público son gratis
 # (docs.github.com/billing). Este repo debe seguir público.
