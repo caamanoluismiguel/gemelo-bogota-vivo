@@ -16,6 +16,9 @@
 #
 # deploy-pages reemplaza el sitio entero. Por eso cada corrida recupera primero lo
 # publicado (recuperar.py, con sha256) y, si no puede, NO publica: el sitio anterior queda.
+# Lo recupera del artefacto github-pages de la última corrida que publicó (API de GitHub,
+# por eso armar tiene actions: read), no de la caché de Pages, que desde el 13 dic 2026
+# entrega copias viejas o mezcladas. Si el artefacto falla, baja del sitio como antes.
 # Cada parte decide sola si le toca según la edad de su archivo.
 #
 # Días cerrados (bicis y pronósticos emitidos) van como activos de Releases mensuales con
@@ -46,6 +49,7 @@ jobs:
     timeout-minutes: 12
     permissions:
       contents: write   # Releases de días cerrados y manifiesto mensual
+      actions: read     # bajar el artefacto de Pages de la última corrida que publicó
     env:
       MOTOR: ${{ inputs.motor || github.event_name }}
       GH_TOKEN: ${{ github.token }}
@@ -221,8 +225,15 @@ jobs:
           PUBLICAR: ${{ needs.publicar.result }}
         run: |
           echo "armar=$ARMAR publicar=$PUBLICAR cielo=$CIELO bicis=$BICIS canales=$CANALES pronostico=$PRONOSTICO acierto=$ACIERTO tm=$TM releases=$RELEASES"
-          mal=0
-          for v in "$CIELO" "$BICIS" "$CANALES" "$PRONOSTICO" "$ACIERTO" "$TM" "$RELEASES"; do [ "$v" = "failure" ] && mal=1; done
-          [ "$ARMAR" != "success" ] && mal=1
-          [ "$PUBLICAR" != "success" ] && mal=1
-          exit $mal
+          mal=""
+          for par in "cielo=$CIELO" "bicis=$BICIS" "canales=$CANALES" "pronostico=$PRONOSTICO" \
+                     "acierto=$ACIERTO" "tm=$TM" "releases=$RELEASES"; do
+            [ "${par#*=}" = "failure" ] && mal="$mal ${par%%=*}"
+          done
+          [ "$ARMAR" != "success" ] && mal="$mal armar"
+          [ "$PUBLICAR" != "success" ] && mal="$mal publicar"
+          if [ -n "$mal" ]; then
+            echo "::error::Falló:$mal. Detalle en el registro de esa parte."
+            exit 1
+          fi
+          echo "Todo bien."
