@@ -226,6 +226,22 @@
         "commit_codigo": "8463529c7893068e5e7aa12948444a8f04b14490"
       },
       "url": "https://github.com/caamanoluismiguel/gemelo-bogota-vivo/releases/download/pronostico-2026-12/pronostico-2026-12-14.ndjson.gz"
+    },
+    {
+      "nombre": "pronostico-2026-12-15.ndjson.gz",
+      "fecha_bogota": "2026-12-15",
+      "bytes": 1848,
+      "sha256": "6c5e033f6e41309a55b3e9afd42d67ca6f7eefa1174a334d778fd0e0425bf5a4",
+      "emisiones": 24,
+      "fuente": "https://api.open-meteo.com/v1/forecast",
+      "licencia": "CC BY 4.0",
+      "script": "pipelines/pronostico/pronostico.py (repo gemelo-bogota)",
+      "corrida": {
+        "motor": "worker-cloudflare",
+        "registro": "https://github.com/caamanoluismiguel/gemelo-bogota-vivo/actions/runs/49722866780",
+        "commit_codigo": "049bfc571a2674032024356272227f6e9f673958"
+      },
+      "url": "https://github.com/caamanoluismiguel/gemelo-bogota-vivo/releases/download/pronostico-2026-12/pronostico-2026-12-15.ndjson.gz"
     }
   ]
 }
