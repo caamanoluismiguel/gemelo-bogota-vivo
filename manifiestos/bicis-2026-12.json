@@ -291,6 +291,23 @@
         "commit_codigo": "7a66fa0860771beec2da7a0bebfcc0f524ac13fe"
       },
       "url": "https://github.com/caamanoluismiguel/gemelo-bogota-vivo/releases/download/bicis-2026-12/bicis-2026-12-17.ndjson.gz"
+    },
+    {
+      "nombre": "bicis-2026-12-18.ndjson.gz",
+      "fecha_bogota": "2026-12-18",
+      "bytes": 67570,
+      "sha256": "4ab3b4b54e87767ecf7cf936afd7f60c144488e481a3bee70bb70ed9307eebcb",
+      "filas": 144,
+      "filas_esperadas": 144,
+      "fuente": "https://bogota.publicbikesystem.net/customer/gbfs/v3.0/",
+      "licencia": "CC0 1.0",
+      "script": "pipelines/bicis/bicis.py (repo gemelo-bogota)",
+      "corrida": {
+        "motor": "worker-cloudflare",
+        "registro": "https://github.com/caamanoluismiguel/gemelo-bogota-vivo/actions/runs/50446432400",
+        "commit_codigo": "80399e4e4e5a7f7c91f43ff52c757fccd538336c"
+      },
+      "url": "https://github.com/caamanoluismiguel/gemelo-bogota-vivo/releases/download/bicis-2026-12/bicis-2026-12-18.ndjson.gz"
     }
   ]
 }
