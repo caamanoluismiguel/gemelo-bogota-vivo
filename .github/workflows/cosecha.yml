@@ -61,6 +61,7 @@ jobs:
       acierto: ${{ steps.acierto.outcome }}
       tm: ${{ steps.tm.outcome }}
       releases: ${{ steps.releases.outcome }}
+      atrasados: ${{ steps.edades.outputs.atrasados }}
     steps:
       - name: Traer el código del gemelo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -184,6 +185,41 @@ jobs:
       - name: Índice
         run: python3 -I codigo/pipelines/vivo/indice.py --sitio _site
 
+      - name: Partes con el dato atrasado
+        id: edades
+        run: |
+          # Una parte que falla deja publicado su archivo anterior. Si ese archivo lleva 15 min
+          # o más de atraso sobre su cadencia (unas tres corridas seguidas sin poder
+          # actualizar), avisar marca rojo. Un corte suelto de una fuente no.
+          python3 -I - <<'PY'
+          import json, os
+          from datetime import datetime, timezone
+          PARTES = {"cielo": ["cielo/ahora.json"], "bicis": ["bicis/ahora.json"],
+                    "canales": ["canales/ahora.json"],
+                    "pronostico": ["pronostico/ahora.json", "aire/pronostico.json"],
+                    "acierto": ["pronostico/acierto.json"]}
+          MARGEN_MIN = 15
+          archivos = json.load(open("_site/indice.json", encoding="utf-8"))["archivos"]
+          ahora = datetime.now(timezone.utc)
+          atrasados = []
+          for parte, nombres in PARTES.items():
+              for n in nombres:
+                  info = archivos.get(n)
+                  if not info:
+                      continue  # parte que aún no publica nada (p. ej., canales antes de existir)
+                  gen = info.get("generado")
+                  cada = info.get("cadencia_min")
+                  if not gen or not cada:
+                      continue
+                  edad = (ahora - datetime.fromisoformat(gen.replace("Z", "+00:00"))).total_seconds() / 60
+                  print(f"{n}: {edad:.0f} min (cadencia {cada})")
+                  if edad - cada >= MARGEN_MIN:
+                      atrasados.append(parte)
+                      break
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+              f.write("atrasados=" + " ".join(atrasados) + "\n")
+          PY
+
       - name: Subir el artefacto de Pages
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
@@ -221,14 +257,27 @@ jobs:
           ACIERTO: ${{ needs.armar.outputs.acierto }}
           TM: ${{ needs.armar.outputs.tm }}
           RELEASES: ${{ needs.armar.outputs.releases }}
+          ATRASADOS: ${{ needs.armar.outputs.atrasados }}
           ARMAR: ${{ needs.armar.result }}
           PUBLICAR: ${{ needs.publicar.result }}
         run: |
           echo "armar=$ARMAR publicar=$PUBLICAR cielo=$CIELO bicis=$BICIS canales=$CANALES pronostico=$PRONOSTICO acierto=$ACIERTO tm=$TM releases=$RELEASES"
+          echo "atrasados=${ATRASADOS:-ninguno}"
+          # cielo, bicis, canales, pronóstico y acierto toleran fallos sueltos: solo cuentan si su
+          # dato ya va atrasado (ver «Partes con el dato atrasado»). tm y releases cuentan siempre.
           mal=""
           for par in "cielo=$CIELO" "bicis=$BICIS" "canales=$CANALES" "pronostico=$PRONOSTICO" \
                      "acierto=$ACIERTO" "tm=$TM" "releases=$RELEASES"; do
-            [ "${par#*=}" = "failure" ] && mal="$mal ${par%%=*}"
+            parte=${par%%=*}
+            [ "${par#*=}" = "failure" ] || continue
+            case "$parte" in
+              cielo|bicis|canales|pronostico|acierto)
+                if [[ " $ATRASADOS " != *" $parte "* ]]; then
+                  echo "::notice::$parte falló en esta corrida, pero su dato todavía está al día."
+                  continue
+                fi ;;
+            esac
+            mal="$mal $parte"
           done
           [ "$ARMAR" != "success" ] && mal="$mal armar"
           [ "$PUBLICAR" != "success" ] && mal="$mal publicar"
