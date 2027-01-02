@@ -1,0 +1,23 @@
+{
+  "esquema": "bogotwin/manifiesto/1",
+  "release": "pronostico-2027-01",
+  "url_release": "https://github.com/caamanoluismiguel/gemelo-bogota-vivo/releases/tag/pronostico-2027-01",
+  "archivos": [
+    {
+      "nombre": "pronostico-2027-01-01.ndjson.gz",
+      "fecha_bogota": "2027-01-01",
+      "bytes": 2262,
+      "sha256": "d28f050f3b3ef3aa1178d4e185b2d492b4dfb889c3ca84ae5d5b30d1ed4b7bab",
+      "emisiones": 24,
+      "fuente": "https://api.open-meteo.com/v1/forecast",
+      "licencia": "CC BY 4.0",
+      "script": "pipelines/pronostico/pronostico.py (repo gemelo-bogota)",
+      "corrida": {
+        "motor": "worker-cloudflare",
+        "registro": "https://github.com/caamanoluismiguel/gemelo-bogota-vivo/actions/runs/53253502005",
+        "commit_codigo": "86ef89282ef5d2bf59b6c6f4964841185ce156aa"
+      },
+      "url": "https://github.com/caamanoluismiguel/gemelo-bogota-vivo/releases/download/pronostico-2027-01/pronostico-2027-01-01.ndjson.gz"
+    }
+  ]
+}
